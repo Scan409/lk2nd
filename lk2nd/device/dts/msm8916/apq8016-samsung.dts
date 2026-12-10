@@ -94,7 +94,7 @@
 		compatible = "samsung,gt5note10wifi", "samsung,gt510wifi", "samsung,gt510";
 		lk2nd,match-bootloader = "P550*";
 
-		lk2nd,dtb-files = "msm8916-samsung-gt510";
+		lk2nd,dtb-files = "msm8916-samsung-gt5note10", "msm8916-samsung-gt510";
 
 		qcom,msm-id = <QCOM_ID_APQ8016 0>;
 		qcom,board-id = <0xF708FF01 7>;
