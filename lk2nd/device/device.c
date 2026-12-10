@@ -5,6 +5,7 @@
 #include <dev_tree.h>
 #include <fastboot.h>
 #include <string.h>
+#include <target.h>
 
 #include <libfdt.h>
 #include <lk2nd/device.h>
@@ -211,8 +212,18 @@ unsigned char *lk2nd_device_update_cmdline(const char *cmdline, enum boot_type b
 		cmdline = "lk2nd.compatible=" LK2ND_COMPATIBLE;
 #endif
 #if WITH_LK2ND_DEVICE_2ND
-	if (lk2nd_dev.cmdline)
-		return concat_cmdline(cmdline, lk2nd_dev.cmdline);
+	if (lk2nd_dev.cmdline) {
+		unsigned char *new_cmdline = concat_cmdline(cmdline, lk2nd_dev.cmdline);
+
+		/*
+		 * Samsung bootloaders pass androidboot.mode=charger on any boot
+		 * with a cable attached, so tell the OS if it is a real one.
+		 */
+		if (target_pause_for_battery_charge())
+			new_cmdline = concat_cmdline((char *)new_cmdline,
+						     "androidboot.lk2nd_charger=1");
+		return new_cmdline;
+	}
 #endif
 	return update_cmdline(cmdline);
 }
